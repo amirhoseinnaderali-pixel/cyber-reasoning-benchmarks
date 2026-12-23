@@ -20,6 +20,8 @@ At the top of the notebook, select an experiment with `STAGE` and adjust `num_ev
 
 The notebook downloads the model and datasets from Hugging Face and writes adapters, logs, and evaluation results to a `cyber_Qwen2.5-3B-Instruct` directory under the runtime's working folder. A GPU is required; model downloads, training, and the 40-method evaluation can take substantial time and storage.
 
+An additional run is available in [`cyber_reasoning_benchmark_v2.ipynb`](./cyber_reasoning_benchmark_v2.ipynb). It contains a 50-question `BASE` evaluation and an SFT run with 100 training examples and 10 evaluation questions.
+
 ## Understanding the results
 
 The notebook reports **exact answer accuracy**: a prediction is correct when its extracted answer choice or choices match the answer key. The summary compares each reasoning method across the selected experiment stages and prints mean accuracy for each stage. Since each trial also records latency and the number of model calls, the results can help illustrate the trade-off between answer accuracy, runtime, and inference cost.
@@ -30,9 +32,18 @@ After a run, the output directory contains:
 - `accuracy_by_method_e<N>.csv` — mean exact-match accuracy for each method, grouped by experiment stage.
 - `all_trials_e<N>.csv` — the per-trial records in a tabular format.
 
-The separate baseline leaderboard cell reports accuracy, correct/total answers, average latency, and average calls, and saves `BASE_inference_leaderboard.txt`. It currently reads from a fixed `cyber_Qwen2.5-3B-Instruct_inference_v2` directory; point its `BASE` variable at the current run's output directory if needed. With the default `num_eval=5`, the baseline leaderboard expects 200 trials (40 methods × 5 questions).
+The separate baseline leaderboard cell reports accuracy, correct/total answers, average latency, and average calls, and saves `BASE_inference_leaderboard.txt`. It currently reads from a fixed `cyber_Qwen2.5-3B-Instruct_inference_v2` directory; point its `BASE` variable at the current run's output directory if needed. With the first notebook's default `num_eval=5`, the leaderboard expects 200 trials (40 methods × 5 questions).
 
-No measured scores are included in this repository yet. The default sample sizes are small and intended for a quick experiment, not statistically robust conclusions. For meaningful comparisons, run all stages with the same evaluation sample and configuration, and increase `num_eval` where compute permits.
+### Results currently shown
+
+The saved outputs in `cyber_reasoning_benchmark_v2.ipynb` report:
+
+| Stage | Evaluation sample | Mean accuracy | Highest method result |
+|---|---:|---:|---|
+| BASE | 50 questions (17 SecEval, 17 CyberMetrics, 16 SecBench) | 62.2% | Tree of Thoughts BFS (I26): 76% |
+| SFT | 10 questions; trained on 100 examples | 64.8% | Tree of Thoughts DFS (I28) and Counterexample Review (I38): 90% each |
+
+These are small run snapshots, not statistically robust findings. In particular, the BASE and SFT summaries use different evaluation sample sizes, so their mean accuracies should **not** be treated as evidence that SFT improved performance. GRPO and combined training stages are not reported in this run.
 
 ## Data sources
 
