@@ -22,6 +22,8 @@ The notebook downloads the model and datasets from Hugging Face and writes adapt
 
 An additional run is available in [`cyber_reasoning_benchmark_v2.ipynb`](./cyber_reasoning_benchmark_v2.ipynb). It contains a 50-question `BASE` evaluation and an SFT run with 100 training examples and 10 evaluation questions.
 
+The expanded 60-method framework is in [`cyber_reasoning_benchmark_v3.ipynb`](./cyber_reasoning_benchmark_v3.ipynb). It adds 20 inference strategies to the original 40 and includes a self-check plus benchmark, statistical, and compute-efficiency reporting.
+
 ## Understanding the results
 
 The notebook reports **exact answer accuracy**: a prediction is correct when its extracted answer choice or choices match the answer key. The summary compares each reasoning method across the selected experiment stages and prints mean accuracy for each stage. Since each trial also records latency and the number of model calls, the results can help illustrate the trade-off between answer accuracy, runtime, and inference cost.
@@ -44,6 +46,8 @@ The saved outputs in `cyber_reasoning_benchmark_v2.ipynb` report:
 | SFT | 10 questions; trained on 100 examples | 64.8% | Tree of Thoughts DFS (I28) and Counterexample Review (I38): 90% each |
 
 These are small run snapshots, not statistically robust findings. In particular, the BASE and SFT summaries use different evaluation sample sizes, so their mean accuracies should **not** be treated as evidence that SFT improved performance. GRPO and combined training stages are not reported in this run.
+
+The V3 notebook's saved output is a separate `BASE` run using a medium budget (up to 8 calls and 160 generated tokens per trial) on 10 questions: 4 SecEval, 3 CyberMetrics, and 3 SecBench. Across its 60 methods, the reported mean accuracy is **51.83%**. Five methods reached **80%** (8/10): I33, I34, I35, I37, and I57. Its accuracy-versus-calls Pareto frontier highlights I05 at 70% with 1.0 average call and I35 at 80% with 2.6 average calls. With only 10 questions, these are preliminary smoke-run results, not reliable rankings. This run reports BASE only; it does not report SFT, GRPO, or combined training results.
 
 ## Data sources
 
