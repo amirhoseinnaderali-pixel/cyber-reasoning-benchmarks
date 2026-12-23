@@ -20,6 +20,20 @@ At the top of the notebook, select an experiment with `STAGE` and adjust `num_ev
 
 The notebook downloads the model and datasets from Hugging Face and writes adapters, logs, and evaluation results to a `cyber_Qwen2.5-3B-Instruct` directory under the runtime's working folder. A GPU is required; model downloads, training, and the 40-method evaluation can take substantial time and storage.
 
+## Understanding the results
+
+The notebook reports **exact answer accuracy**: a prediction is correct when its extracted answer choice or choices match the answer key. The summary compares each reasoning method across the selected experiment stages and prints mean accuracy for each stage. Since each trial also records latency and the number of model calls, the results can help illustrate the trade-off between answer accuracy, runtime, and inference cost.
+
+After a run, the output directory contains:
+
+- `results/.../trials.jsonl` — one record per question, method, and stage, including the prediction, correctness, latency, call count, and reasoning trace.
+- `accuracy_by_method_e<N>.csv` — mean exact-match accuracy for each method, grouped by experiment stage.
+- `all_trials_e<N>.csv` — the per-trial records in a tabular format.
+
+The separate baseline leaderboard cell reports accuracy, correct/total answers, average latency, and average calls, and saves `BASE_inference_leaderboard.txt`. It currently reads from a fixed `cyber_Qwen2.5-3B-Instruct_inference_v2` directory; point its `BASE` variable at the current run's output directory if needed. With the default `num_eval=5`, the baseline leaderboard expects 200 trials (40 methods × 5 questions).
+
+No measured scores are included in this repository yet. The default sample sizes are small and intended for a quick experiment, not statistically robust conclusions. For meaningful comparisons, run all stages with the same evaluation sample and configuration, and increase `num_eval` where compute permits.
+
 ## Data sources
 
 Evaluation examples are loaded from the SecEval, CyberMetrics, and SecBench benchmark datasets. Training uses the CySecQA training split for GRPO and a separate defensive cybersecurity instruction corpus for SFT. The notebook keeps benchmark test splits out of training and uses validation examples for few-shot demonstrations.
